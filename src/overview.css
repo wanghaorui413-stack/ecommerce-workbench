@@ -1,0 +1,338 @@
+.overview-heading {
+  margin-bottom: 24px;
+}
+.overview-welcome {
+  background: linear-gradient(115deg, #eaf0f9, #f0f4fa 65%, #e3ebf6);
+  border: 1px solid #dce6f1;
+  border-radius: 14px;
+  padding: 32px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.overview-eyebrow {
+  font-size: 0.875rem;
+  color: #496a8e;
+}
+.overview-welcome h3 {
+  font-size: 1.65rem;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+.overview-welcome p {
+  color: #61748c;
+  line-height: 1.8;
+  margin: 0 0 20px;
+}
+.overview-illustration {
+  width: 180px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  gap: 16px;
+}
+.overview-box {
+  width: 105px;
+  height: 105px;
+  background: #ed7439;
+  border: 7px solid #f5b08b;
+  border-radius: 18px;
+  box-shadow: 14px 16px 0 #d3dfed;
+  transform: rotate(-8deg);
+  display: grid;
+  place-items: center;
+}
+.overview-box span {
+  color: white;
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+.overview-label {
+  font-size: 0.875rem;
+  color: #61748c;
+  letter-spacing: 0.1em;
+}
+.overview-section-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 30px 0 16px;
+  gap: 12px;
+}
+.overview-section-label h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+.overview-section-label > span {
+  font-size: 0.875rem;
+  color: #718197;
+}
+.overview-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.overview-kpi {
+  display: flex;
+  gap: 18px;
+  text-align: left;
+  padding: 24px;
+  font-weight: 400;
+  align-items: flex-start;
+}
+.overview-kpi > div > span {
+  font-size: 0.875rem;
+  color: #61748c;
+}
+.overview-kpi strong {
+  display: block;
+  font-size: 2rem;
+  line-height: 1.5;
+  margin: 6px 0;
+  color: #172b44;
+}
+.overview-kpi strong small {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #718197;
+  margin-left: 8px;
+}
+.overview-kpi p {
+  font-size: 0.875rem;
+  color: #718197;
+  margin: 0;
+  line-height: 1.5;
+}
+.overview-kpi-icon {
+  display: grid;
+  place-items: center;
+  background: #edf3fb;
+  color: #356a9c;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.overview-kpi-icon.orange {
+  background: #fff0e7;
+  color: #d66a32;
+}
+.overview-kpi-icon.green {
+  background: #e9f5f0;
+  color: #398367;
+}
+.overview-lower {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  margin-top: 24px;
+}
+.overview-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.overview-card-heading h3 {
+  font-size: 1rem;
+  margin: 0;
+}
+.overview-card-heading > span {
+  font-size: 0.875rem;
+  color: #718197;
+}
+.overview-worklist,
+.overview-finance {
+  padding: 24px;
+  min-width: 0;
+}
+.overview-worklist ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.overview-worklist li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid #edf0f5;
+}
+.overview-worklist li > div {
+  flex: 1;
+  min-width: 0;
+}
+.overview-worklist li strong {
+  display: block;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.overview-worklist li > div > span {
+  display: block;
+  font-size: 0.875rem;
+  color: #718197;
+  margin-top: 6px;
+}
+.overview-product-symbol {
+  background: #f0f4fa;
+  color: #617fa2;
+  width: 40px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  flex-shrink: 0;
+  font-size: 1.4rem;
+}
+.overview-finance > p {
+  font-size: 0.875rem;
+  color: #718197;
+  line-height: 1.7;
+}
+.overview-revenue {
+  margin: 24px 0;
+}
+.overview-revenue > span {
+  display: block;
+  color: #61748c;
+  font-size: 0.875rem;
+}
+.overview-revenue strong {
+  display: block;
+  font-size: 2rem;
+  margin: 10px 0;
+  color: #172b44;
+}
+.overview-revenue small {
+  font-size: 0.875rem;
+  color: #718197;
+}
+.overview-refund {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 18px 0;
+  border-top: 1px solid #edf0f5;
+  border-bottom: 1px solid #edf0f5;
+  gap: 12px;
+}
+.overview-refund span {
+  display: block;
+  font-size: 0.875rem;
+  color: #718197;
+  margin-bottom: 8px;
+}
+.overview-refund strong {
+  font-size: 1rem;
+}
+.overview-finance-note {
+  margin: 18px 0;
+}
+.overview-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.overview-shortcuts button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 22px 18px;
+}
+.overview-shortcuts button > span {
+  font-size: 1.5rem;
+  color: #5f7a9c;
+}
+.overview-shortcuts strong {
+  display: block;
+  font-size: 1rem;
+}
+.overview-shortcuts small {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #718197;
+  line-height: 1.5;
+}
+.overview-empty {
+  text-align: center;
+  padding: 32px 12px;
+}
+.overview-empty > span {
+  font-size: 2.5rem;
+  color: #8ea6c1;
+}
+.overview-empty h3 {
+  font-size: 1rem;
+}
+.overview-empty p {
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: #718197;
+}
+@media (max-width: 1100px) {
+  .overview-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .overview-kpi {
+    padding: 20px 16px;
+    gap: 12px;
+  }
+  .overview-lower {
+    grid-template-columns: 1fr;
+  }
+  .overview-illustration {
+    width: 140px;
+  }
+}
+@media (max-width: 650px) {
+  .overview-welcome {
+    padding: 24px;
+  }
+  .overview-welcome h3 {
+    font-size: 1.35rem;
+  }
+  .overview-illustration {
+    display: none;
+  }
+  .overview-kpis {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .overview-kpi {
+    align-items: center;
+  }
+  .overview-kpi strong {
+    display: inline-block;
+    margin: 0 14px;
+    font-size: 1.5rem;
+  }
+  .overview-kpi p {
+    display: none;
+  }
+  .overview-shortcuts {
+    grid-template-columns: 1fr;
+  }
+  .overview-section-label > span {
+    display: none;
+  }
+  .overview-worklist li {
+    flex-wrap: wrap;
+  }
+  .overview-worklist li > div {
+    min-width: 100px;
+  }
+  .overview-worklist,
+  .overview-finance {
+    padding: 20px;
+  }
+  .overview-heading {
+    align-items: flex-start;
+  }
+  .overview-heading > button {
+    white-space: nowrap;
+  }
+}
