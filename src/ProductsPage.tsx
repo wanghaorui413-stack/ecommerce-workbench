@@ -1,8 +1,59 @@
 import { useEffect, useState } from "react";
-import { createProduct, safeUrl, type Product } from "./domain";
+import {
+  createProduct,
+  safeUrl,
+  formatMoney,
+  costKeys,
+  productStatuses,
+  type Product,
+  type Costs,
+} from "./domain";
 import { useWorkspace } from "./context";
+import {
+  costLabels,
+  estimateProfit,
+  parseMoney,
+  moneyInput,
+  selectProducts,
+  type ProductSort,
+} from "./profit";
+import "./profit.css";
+function ProfitSummary({ product }: { product: Product }) {
+  const result = estimateProfit(product);
+  return (
+    <div className="profit-summary">
+      <small>预计售价 {formatMoney(product.price)}</small>
+      <strong
+        className={result.amount !== null && result.amount < 0 ? "loss" : ""}
+      >
+        {result.amount === null
+          ? "利润待估算"
+          : `${result.complete ? "预计利润" : "暂估利润"} ${formatMoney(result.amount)}`}
+      </strong>
+      <small>
+        {result.complete
+          ? result.margin === null
+            ? "零售价，利润率不适用"
+            : `预计利润率 ${result.margin.toFixed(1)}%`
+          : `成本待补充：${result.missing.map((k) => costLabels[k]).join("、") || "请填写售价"}`}
+      </small>
+    </div>
+  );
+}
 export function ProductsPage() {
-  const { data, commit, notify, setGuard } = useWorkspace();
+  const { data, commit, notify, setGuard, filter } = useWorkspace();
+  const [query, setQuery] = useState(""),
+    [status, setStatus] = useState(filter),
+    [sort, setSort] = useState<ProductSort>("default");
+  const [price, setPrice] = useState(""),
+    [costInputs, setCostInputs] = useState<Record<keyof Costs, string>>({
+      purchase: "",
+      shipping: "",
+      packaging: "",
+      platform: "",
+      promotion: "",
+    });
+  useEffect(() => setStatus(filter), [filter]);
   const [editing, setEditing] = useState<Product | null | undefined>(undefined),
     [name, setName] = useState(""),
     [sourceUrl, setSource] = useState(""),
@@ -12,7 +63,11 @@ export function ProductsPage() {
     editing !== undefined &&
     (name !== (editing?.name ?? "") ||
       sourceUrl !== (editing?.sourceUrl ?? "") ||
-      notes !== (editing?.notes ?? ""));
+      notes !== (editing?.notes ?? "") ||
+      price !== moneyInput(editing?.price ?? null) ||
+      costKeys.some(
+        (k) => costInputs[k] !== moneyInput(editing?.costs[k] ?? null),
+      ));
   const canLeave = () =>
     !dirty || window.confirm("有未保存的修改，确定放弃吗？");
   useEffect(() => {
@@ -35,6 +90,12 @@ export function ProductsPage() {
     setName(p?.name ?? "");
     setSource(p?.sourceUrl ?? "");
     setNotes(p?.notes ?? "");
+    setPrice(moneyInput(p?.price ?? null));
+    setCostInputs(
+      Object.fromEntries(
+        costKeys.map((k) => [k, moneyInput(p?.costs[k] ?? null)]),
+      ) as Record<keyof Costs, string>,
+    );
     setValidation("");
   };
   const save = (e: React.FormEvent) => {
@@ -47,9 +108,28 @@ export function ProductsPage() {
       setValidation("货源链接须为有效的 http 或 https 地址");
       return;
     }
-    const p = editing
-      ? { ...editing, name: name.trim(), sourceUrl, notes }
-      : createProduct({ name, sourceUrl, notes });
+    let values: { price: number | null; costs: Costs };
+    try {
+      values = {
+        price: parseMoney(price),
+        costs: Object.fromEntries(
+          costKeys.map((k) => [k, parseMoney(costInputs[k])]),
+        ) as Costs,
+      };
+    } catch (e) {
+      setValidation(e instanceof Error ? e.message : "金额格式不正确");
+      return;
+    }
+    const latest = editing
+      ? data.products.find((x) => x.id === editing.id)
+      : null;
+    if (editing && !latest) {
+      setValidation("该商品已不存在，请关闭后重试");
+      return;
+    }
+    const p = latest
+      ? { ...latest, name: name.trim(), sourceUrl, notes, ...values }
+      : { ...createProduct({ name, sourceUrl, notes }), ...values };
     if (
       commit({
         ...data,
@@ -86,6 +166,38 @@ export function ProductsPage() {
           ＋ 新增商品
         </button>
       </div>
+      <div className="product-toolbar">
+        <label>
+          搜索商品
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="商品名称或编号"
+            type="search"
+          />
+        </label>
+        <label>
+          商品状态
+          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+            <option value="">全部状态</option>
+            {productStatuses.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          排序方式
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as ProductSort)}
+          >
+            <option value="default">默认顺序</option>
+            <option value="price-asc">售价从低到高</option>
+            <option value="price-desc">售价从高到低</option>
+            <option value="profit-desc">完整预计利润从高到低</option>
+          </select>
+        </label>
+      </div>
       <div className="surface">
         <div className="table-heading">
           <strong>全部候选商品</strong>
@@ -100,7 +212,20 @@ export function ProductsPage() {
           </div>
         ) : (
           <div className="product-list">
-            {data.products.map((p, i) => (
+            {!selectProducts(data.products, query, status, sort).length && (
+              <div className="empty">
+                <h3>没有找到符合条件的商品</h3>
+                <button
+                  onClick={() => {
+                    setQuery("");
+                    setStatus("");
+                  }}
+                >
+                  清除筛选
+                </button>
+              </div>
+            )}
+            {selectProducts(data.products, query, status, sort).map((p, i) => (
               <article key={p.id} className="product-row">
                 <div className={"product-art art-" + (i % 3)}>
                   <span>◇</span>
@@ -120,6 +245,7 @@ export function ProductsPage() {
                   )}
                 </div>
                 <span className="badge">{p.status}</span>
+                <ProfitSummary product={p} />
                 <div className="row-actions">
                   <button onClick={() => open(p)}>编辑</button>
                   <button className="danger" onClick={() => remove(p)}>
@@ -182,6 +308,35 @@ export function ProductsPage() {
                   rows={4}
                 />
               </label>
+              <fieldset className="cost-fields">
+                <legend>售价与单件成本（元）</legend>
+                <p>
+                  未知请留空，确认为零请填
+                  0。按订单或批次报价的成本，请先换算为单件。
+                </p>
+                <label>
+                  预计售价
+                  <input
+                    inputMode="decimal"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="待补充"
+                  />
+                </label>
+                {costKeys.map((k) => (
+                  <label key={k}>
+                    {costLabels[k]}
+                    <input
+                      inputMode="decimal"
+                      value={costInputs[k]}
+                      onChange={(e) =>
+                        setCostInputs({ ...costInputs, [k]: e.target.value })
+                      }
+                      placeholder="待补充"
+                    />
+                  </label>
+                ))}
+              </fieldset>
               {validation && (
                 <p role="alert" className="error">
                   {validation}
