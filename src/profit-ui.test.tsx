@@ -3,6 +3,7 @@ import { it, expect } from "vitest";
 import App from "./App";
 it("卖家填写售价和成本后看到预计利润，并可搜索商品", () => {
   render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "选品库" }));
   fireEvent.click(screen.getByText("＋ 新增商品"));
   for (const [label, value] of [
     ["商品名称", "测试帆布袋"],

@@ -2,6 +2,8 @@ import { WorkspaceProvider, useWorkspace, type PageId } from "./context";
 import { ProductsPage } from "./ProductsPage";
 import { ListingPage } from "./ListingPage";
 import { OrdersPage } from "./OrdersPage";
+import { InventoryPage } from "./InventoryPage";
+import { OverviewPage } from "./OverviewPage";
 import { Icon } from "./Icon";
 const navigation: { id: PageId; label: string; icon: string }[] = [
   { id: "overview", label: "经营概览", icon: "▦" },
@@ -73,12 +75,16 @@ function Shell() {
             </div>
           )}
           <div className="page-eyebrow">SHIHUO WORKSPACE</div>
-          {page === "products" ? (
+          {page === "overview" ? (
+            <OverviewPage />
+          ) : page === "products" ? (
             <ProductsPage />
           ) : page === "listing" ? (
             <ListingPage />
           ) : page === "orders" ? (
             <OrdersPage />
+          ) : page === "inventory" ? (
+            <InventoryPage />
           ) : (
             <div className="surface empty">
               <h2>{navigation.find((n) => n.id === page)?.label}</h2>

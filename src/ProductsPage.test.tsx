@@ -3,6 +3,7 @@ import { it, expect, vi } from "vitest";
 import App from "./App";
 it("用户可录入、编辑、刷新读取并删除商品", () => {
   const view = render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "选品库" }));
   fireEvent.click(screen.getByText("＋ 新增商品"));
   fireEvent.change(screen.getByLabelText("商品名称"), {
     target: { value: "帆布袋" },
@@ -11,6 +12,7 @@ it("用户可录入、编辑、刷新读取并删除商品", () => {
   expect(screen.getByText("帆布袋")).toBeTruthy();
   view.unmount();
   render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "选品库" }));
   expect(screen.getByText("帆布袋")).toBeTruthy();
   fireEvent.click(screen.getByText("编辑"));
   fireEvent.change(screen.getByLabelText("商品名称"), {
@@ -25,6 +27,7 @@ it("用户可录入、编辑、刷新读取并删除商品", () => {
 });
 it("演示商品不写入真实经营记录", () => {
   render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "选品库" }));
   fireEvent.click(screen.getByText("体验示例"));
   expect(screen.getByText("极简帆布托特包")).toBeTruthy();
   fireEvent.click(screen.getByText("退出演示"));

@@ -50,7 +50,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [demo, setDemoState] = useState(false),
     [error, setError] = useState(initial.error),
     [notice, notify] = useState(""),
-    [page, setPage] = useState<PageId>("products"),
+    [page, setPage] = useState<PageId>("overview"),
     [filter, setFilter] = useState("");
   const guard = useRef<(() => boolean) | null>(null);
   const setGuard = useCallback((g: (() => boolean) | null) => {
