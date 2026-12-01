@@ -1,0 +1,130 @@
+.backup-panel {
+  padding: 26px;
+}
+.backup-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #e8edf3;
+  padding-bottom: 20px;
+}
+.backup-heading h3 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+.backup-heading p {
+  margin: 0;
+}
+.backup-format {
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: #718195;
+}
+.backup-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  padding: 8px 0 28px;
+}
+.backup-options p {
+  max-width: 440px;
+}
+.backup-panel h4 {
+  margin: 22px 0 10px;
+  font-size: 1rem;
+}
+.backup-file {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.backup-file input {
+  font-weight: 400;
+}
+.backup-preview {
+  border: 1px solid #efcf9c;
+  background: #fffbf4;
+  border-radius: 10px;
+  padding: 0 24px 24px;
+}
+.backup-filename {
+  overflow-wrap: anywhere;
+}
+.backup-counts {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin: 20px 0;
+}
+.backup-counts div > span {
+  display: block;
+  color: #718195;
+  font-size: 0.875rem;
+  margin-bottom: 8px;
+}
+.backup-counts strong {
+  font-size: 1rem;
+}
+.backup-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 24px 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.backup-confirm input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 3px 0;
+  accent-color: #ed7439;
+}
+.backup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.backup-note {
+  border-top: 1px solid #e8edf3;
+  padding-top: 20px;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+}
+.backup-disabled {
+  background: #fff2de;
+  color: #8e641e;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 8px;
+  line-height: 1.7;
+}
+@media (max-width: 700px) {
+  .backup-panel {
+    padding: 18px;
+  }
+  .backup-heading {
+    display: block;
+  }
+  .backup-format {
+    display: inline-block;
+    margin-top: 12px;
+  }
+  .backup-options {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .backup-counts {
+    display: block;
+  }
+  .backup-counts > span {
+    display: block;
+    margin: 12px 0;
+  }
+  .backup-preview {
+    padding: 0 16px 18px;
+  }
+  .backup-actions {
+    flex-wrap: wrap;
+  }
+}
