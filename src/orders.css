@@ -1,0 +1,174 @@
+.order-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.order-summary > div {
+  background: #fff;
+  border: 1px solid #e4e9f0;
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+.order-summary span,
+.order-total > span {
+  display: block;
+  color: #718195;
+  font-size: 0.875rem;
+  margin-bottom: 10px;
+}
+.order-summary strong {
+  font-size: 1.7rem;
+  letter-spacing: -0.03em;
+}
+.order-summary small {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: #718195;
+}
+.order-tools {
+  display: flex;
+  gap: 18px;
+  padding: 22px 26px;
+  border-bottom: 1px solid #edf0f4;
+  align-items: end;
+}
+.order-tools label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  flex: 1;
+}
+.order-tools label:last-child {
+  max-width: 200px;
+}
+.orders-page select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23657990' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+}
+.order-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px;
+  border-bottom: 1px solid #edf0f4;
+}
+.order-card:last-child {
+  border: 0;
+}
+.order-main {
+  min-width: 0;
+  flex: 1;
+}
+.order-main h3 {
+  margin: 12px 0 8px;
+  overflow-wrap: anywhere;
+}
+.order-main p {
+  margin: 0 0 8px;
+}
+.order-main small {
+  font-size: 0.8125rem;
+  color: #718195;
+  overflow-wrap: anywhere;
+}
+.order-status {
+  font-size: 0.875rem;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: #fff3db;
+  color: #8b661b;
+  display: inline-block;
+}
+.order-status-完成 {
+  background: #eaf5ee;
+  color: #306c4a;
+}
+.order-status-退款 {
+  background: #fff0ef;
+  color: #ac3d3d;
+}
+.order-status-已发货 {
+  background: #eaf0fb;
+  color: #3266a6;
+}
+.order-total {
+  text-align: right;
+  flex-shrink: 0;
+}
+.order-total strong {
+  font-size: 1.35rem;
+  display: block;
+  margin-bottom: 20px;
+}
+.order-total .row-actions {
+  justify-content: flex-end;
+}
+.order-footnote {
+  font-size: 0.875rem;
+  margin-top: 18px;
+}
+.order-notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.order-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+.orders-page .modal label {
+  margin-bottom: 0;
+}
+.orders-page .modal textarea {
+  margin-bottom: 22px;
+}
+.order-help {
+  font-size: 0.875rem;
+  margin-top: -8px;
+}
+.order-field-error {
+  font-size: 0.875rem;
+  display: block;
+  color: #ac3d3d;
+  margin: 6px 0;
+}
+@media (max-width: 700px) {
+  .order-summary {
+    gap: 8px;
+  }
+  .order-summary > div {
+    padding: 14px 10px;
+  }
+  .order-summary strong {
+    font-size: 1.15rem;
+  }
+  .order-summary span {
+    font-size: 0.8125rem;
+  }
+  .order-tools {
+    padding: 18px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .order-tools label:last-child {
+    max-width: none;
+  }
+  .order-card {
+    padding: 18px;
+    gap: 12px;
+  }
+  .order-total strong {
+    font-size: 1.1rem;
+  }
+  .order-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .order-main small {
+    display: block;
+  }
+}
