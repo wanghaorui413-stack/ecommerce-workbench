@@ -1,11 +1,21 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { createProduct, emptyData, type AppData } from "./domain";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { emptyData, validateData, type AppData } from "./domain";
+import { createDemoData } from "./demo";
 import { loadData, persistData } from "./storage";
 export type PageId =
   "overview" | "products" | "listing" | "orders" | "inventory" | "data";
 interface Workspace {
   data: AppData;
   commit: (next: AppData) => boolean;
+  recover: (next: AppData) => boolean;
+  loadError: boolean;
   demo: boolean;
   setDemo: (v: boolean) => void;
   error: string;
@@ -35,27 +45,27 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   });
   const [real, setReal] = useState(initial.data),
-    [sample, setSample] = useState<AppData>(() => ({
-      version: 1,
-      orders: [],
-      products: ["极简帆布托特包", "手作陶瓷马克杯", "便携折叠收纳盒"].map(
-        (name) =>
-          createProduct({ name, sourceUrl: "", notes: "示例商品 · 仅供体验" }),
-      ),
-    }));
+    [sample, setSample] = useState<AppData>(createDemoData),
+    [loadError, setLoadError] = useState(Boolean(initial.error));
   const [demo, setDemoState] = useState(false),
     [error, setError] = useState(initial.error),
     [notice, notify] = useState(""),
     [page, setPage] = useState<PageId>("products"),
     [filter, setFilter] = useState("");
-  const [guard, setGuardState] = useState<(() => boolean) | null>(null);
-  const setGuard = (g: (() => boolean) | null) => setGuardState(() => g);
+  const guard = useRef<(() => boolean) | null>(null);
+  const setGuard = useCallback((g: (() => boolean) | null) => {
+    guard.current = g;
+  }, []);
   const commit = (next: AppData) => {
     try {
       if (demo) {
+        validateData(next);
         setSample(next);
       } else {
-        if (initial.error) throw Error(initial.error);
+        if (loadError)
+          throw Error(
+            "原始数据读取失败，请到数据管理导出原始记录后，使用有效备份恢复。",
+          );
         persistData(window.localStorage, next);
         setReal(next);
       }
@@ -69,14 +79,31 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       return false;
     }
   };
+  // Only the explicitly confirmed backup-recovery flow calls this operation.
+  const recover = (next: AppData) => {
+    try {
+      if (demo) throw Error("请先退出演示模式再恢复真实数据");
+      persistData(window.localStorage, next);
+      setReal(next);
+      setLoadError(false);
+      setError("");
+      return true;
+    } catch (e) {
+      setError(
+        "恢复失败：" +
+          (e instanceof Error ? e.message : "请检查浏览器存储空间"),
+      );
+      return false;
+    }
+  };
   const navigate = (p: PageId, f = "") => {
-    if (guard && !guard()) return;
+    if (guard.current && !guard.current()) return;
     setPage(p);
     setFilter(f);
     notify("");
   };
   const setDemo = (v: boolean) => {
-    if (guard && !guard()) return;
+    if (guard.current && !guard.current()) return;
     setDemoState(v);
     notify("");
   };
@@ -85,6 +112,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       value={{
         data: demo ? sample : real,
         commit,
+        recover,
+        loadError,
         demo,
         setDemo,
         error,

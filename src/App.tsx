@@ -1,5 +1,8 @@
 import { WorkspaceProvider, useWorkspace, type PageId } from "./context";
 import { ProductsPage } from "./ProductsPage";
+import { ListingPage } from "./ListingPage";
+import { OrdersPage } from "./OrdersPage";
+import { Icon } from "./Icon";
 const navigation: { id: PageId; label: string; icon: string }[] = [
   { id: "overview", label: "经营概览", icon: "▦" },
   { id: "products", label: "选品库", icon: "◇" },
@@ -20,14 +23,15 @@ function Shell() {
           </span>
         </a>
         <div className="nav-label">我的生意</div>
-        <nav>
+        <nav aria-label="工作台导航">
           {navigation.map((n) => (
             <button
               key={n.id}
               className={page === n.id ? "nav-item active" : "nav-item"}
+              aria-current={page === n.id ? "page" : undefined}
               onClick={() => navigate(n.id)}
             >
-              <span aria-hidden="true">{n.icon}</span>
+              <Icon name={n.id} />
               {n.label}
             </button>
           ))}
@@ -71,6 +75,10 @@ function Shell() {
           <div className="page-eyebrow">SHIHUO WORKSPACE</div>
           {page === "products" ? (
             <ProductsPage />
+          ) : page === "listing" ? (
+            <ListingPage />
+          ) : page === "orders" ? (
+            <OrdersPage />
           ) : (
             <div className="surface empty">
               <h2>{navigation.find((n) => n.id === page)?.label}</h2>
