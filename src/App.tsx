@@ -76,19 +76,21 @@ function Shell() {
             </div>
           )}
           <div className="page-eyebrow">SHIHUO WORKSPACE</div>
-          {page === "overview" ? (
-            <OverviewPage />
-          ) : page === "products" ? (
-            <ProductsPage />
-          ) : page === "listing" ? (
-            <ListingPage />
-          ) : page === "orders" ? (
-            <OrdersPage />
-          ) : page === "inventory" ? (
-            <InventoryPage />
-          ) : (
-            <DataPage />
-          )}
+          <div className="page-content" key={demo ? "demo" : "real"}>
+            {page === "overview" ? (
+              <OverviewPage />
+            ) : page === "products" ? (
+              <ProductsPage />
+            ) : page === "listing" ? (
+              <ListingPage />
+            ) : page === "orders" ? (
+              <OrdersPage />
+            ) : page === "inventory" ? (
+              <InventoryPage />
+            ) : (
+              <DataPage />
+            )}
+          </div>
           <div className="workspace-note">
             记录每一步，让经营更有底气。
             <span>数据仅保存在当前浏览器，请定期备份。</span>
