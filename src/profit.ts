@@ -6,16 +6,7 @@ export const costLabels = {
   platform: "平台费用",
   promotion: "推广费用",
 };
-export function parseMoney(text: string): number | null {
-  const value = text.trim();
-  if (!value) return null;
-  if (!/^\d+(\.\d{1,2})?$/.test(value))
-    throw Error("金额须为非负数字，最多两位小数");
-  const [whole, fraction = ""] = value.split(".");
-  const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  if (!Number.isSafeInteger(cents)) throw Error("金额过大");
-  return cents;
-}
+export { parseMoney, moneyInput } from "./money";
 export function estimateProfit(p: Product) {
   const missing = costKeys.filter((k) => p.costs[k] === null);
   const sum = costKeys.reduce((n, k) => n + (p.costs[k] ?? 0), 0);
@@ -28,9 +19,7 @@ export function estimateProfit(p: Product) {
     margin: complete && p.price! > 0 ? (amount! / p.price!) * 100 : null,
   };
 }
-export function moneyInput(n: number | null) {
-  return n === null ? "" : (n / 100).toFixed(2);
-}
+
 export type ProductSort =
   "default" | "price-asc" | "price-desc" | "profit-desc";
 export function selectProducts(

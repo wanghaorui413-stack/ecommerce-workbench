@@ -59,6 +59,7 @@ export function ProductsPage() {
     [sourceUrl, setSource] = useState(""),
     [notes, setNotes] = useState(""),
     [validation, setValidation] = useState("");
+  const [moneyErrors, setMoneyErrors] = useState<Record<string, string>>({});
   const dirty =
     editing !== undefined &&
     (name !== (editing?.name ?? "") ||
@@ -97,6 +98,7 @@ export function ProductsPage() {
       ) as Record<keyof Costs, string>,
     );
     setValidation("");
+    setMoneyErrors({});
   };
   const save = (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,16 +110,28 @@ export function ProductsPage() {
       setValidation("货源链接须为有效的 http 或 https 地址");
       return;
     }
-    let values: { price: number | null; costs: Costs };
-    try {
-      values = {
-        price: parseMoney(price),
-        costs: Object.fromEntries(
-          costKeys.map((k) => [k, parseMoney(costInputs[k])]),
-        ) as Costs,
-      };
-    } catch (e) {
-      setValidation(e instanceof Error ? e.message : "金额格式不正确");
+    const errors: Record<string, string> = {};
+    const parseField = (key: string, label: string, text: string) => {
+      try {
+        return parseMoney(text);
+      } catch (e) {
+        errors[key] =
+          label + "：" + (e instanceof Error ? e.message : "金额格式不正确");
+        return null;
+      }
+    };
+    const values = {
+      price: parseField("price", "预计售价", price),
+      costs: Object.fromEntries(
+        costKeys.map((k) => [k, parseField(k, costLabels[k], costInputs[k])]),
+      ) as Costs,
+    };
+    setMoneyErrors(errors);
+    setValidation("");
+    if (Object.keys(errors).length) {
+      document
+        .getElementById("product-money-" + Object.keys(errors)[0])
+        ?.focus();
       return;
     }
     const latest = editing
@@ -318,22 +332,56 @@ export function ProductsPage() {
                   预计售价
                   <input
                     inputMode="decimal"
+                    aria-label="预计售价"
+                    id="product-money-price"
+                    aria-invalid={!!moneyErrors.price}
+                    aria-describedby={
+                      moneyErrors.price ? "product-error-price" : undefined
+                    }
                     value={price}
-                    onChange={(e) => setPrice(e.target.value)}
+                    onChange={(e) => {
+                      setPrice(e.target.value);
+                      setMoneyErrors((prev) => ({ ...prev, price: "" }));
+                    }}
                     placeholder="待补充"
                   />
+                  {moneyErrors.price && (
+                    <span
+                      className="error"
+                      role="alert"
+                      id="product-error-price"
+                    >
+                      {moneyErrors.price}
+                    </span>
+                  )}
                 </label>
                 {costKeys.map((k) => (
                   <label key={k}>
                     {costLabels[k]}
                     <input
                       inputMode="decimal"
-                      value={costInputs[k]}
-                      onChange={(e) =>
-                        setCostInputs({ ...costInputs, [k]: e.target.value })
+                      aria-label={costLabels[k]}
+                      id={"product-money-" + k}
+                      aria-invalid={!!moneyErrors[k]}
+                      aria-describedby={
+                        moneyErrors[k] ? "product-error-" + k : undefined
                       }
+                      value={costInputs[k]}
+                      onChange={(e) => {
+                        setCostInputs({ ...costInputs, [k]: e.target.value });
+                        setMoneyErrors((prev) => ({ ...prev, [k]: "" }));
+                      }}
                       placeholder="待补充"
                     />
+                    {moneyErrors[k] && (
+                      <span
+                        className="error"
+                        role="alert"
+                        id={"product-error-" + k}
+                      >
+                        {moneyErrors[k]}
+                      </span>
+                    )}
                   </label>
                 ))}
               </fieldset>

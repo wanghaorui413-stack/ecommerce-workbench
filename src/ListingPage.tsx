@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useWorkspace } from "./context";
 import { formatMoney, productStatuses, safeUrl, type Product } from "./domain";
 import "./listing.css";
+import { parseMoney, moneyInput } from "./money";
 
 type Draft = Pick<Product, "title" | "sellingPoints" | "status"> & {
   price: string;
@@ -12,7 +13,7 @@ function draftOf(product: Product): Draft {
     title: product.title,
     sellingPoints: product.sellingPoints,
     status: product.status,
-    price: product.price === null ? "" : (product.price / 100).toFixed(2),
+    price: moneyInput(product.price),
     images: [...product.imageUrls],
   };
 }
@@ -52,14 +53,11 @@ function ListingEditor({
   };
   const save = (event: FormEvent) => {
     event.preventDefault();
-    if (draft.price && !/^\d+(\.\d{1,2})?$/.test(draft.price)) {
-      setError("售价须为非负金额，最多两位小数");
-      return;
-    }
-    const price =
-      draft.price === "" ? null : Math.round(Number(draft.price) * 100);
-    if (price !== null && !Number.isSafeInteger(price)) {
-      setError("售价超出可记录范围");
+    let price: number | null;
+    try {
+      price = parseMoney(draft.price);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "售价格式无效");
       return;
     }
     const imageUrls = draft.images.map((value) => value.trim()).filter(Boolean);

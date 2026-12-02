@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useWorkspace } from "./context";
 import { formatMoney, orderStatuses, type Order } from "./domain";
 import "./orders.css";
+import { parseMoney, moneyInput } from "./money";
 
 type Draft = {
   productId: string;
@@ -26,7 +27,7 @@ const newDraft = (): Draft => ({
 const toDraft = (order: Order): Draft => ({
   productId: order.productId,
   quantity: String(order.quantity),
-  amount: (order.totalAmount / 100).toFixed(2),
+  amount: moneyInput(order.totalAmount),
   date: order.date,
   status: order.status,
   notes: order.notes,
@@ -88,12 +89,14 @@ export function OrdersPage() {
       quantity < 1
     )
       nextErrors.quantity = "数量须为正整数";
-    const totalAmount = Math.round(Number(draft.amount) * 100);
-    if (
-      !/^\d+(\.\d{1,2})?$/.test(draft.amount) ||
-      !Number.isSafeInteger(totalAmount)
-    )
+    let totalAmount = 0;
+    try {
+      const amount = parseMoney(draft.amount);
+      if (amount === null) throw Error("请填写整单成交金额");
+      totalAmount = amount;
+    } catch (e) {
       nextErrors.amount = "金额须为非负数，最多两位小数";
+    }
     const parsedDate = new Date(draft.date + "T00:00:00Z");
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(draft.date) ||
