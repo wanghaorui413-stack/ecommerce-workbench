@@ -10,7 +10,8 @@ import {
 import "./backup.css";
 
 export function BackupPanel() {
-  const { data, recover, demo, notify, setGuard, loadError } = useWorkspace();
+  const { data, recover, demo, notify, registerGuard, loadError } =
+    useWorkspace();
   const [preview, setPreview] = useState<AppData | null>(null);
   const [fileName, setFileName] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -20,7 +21,7 @@ export function BackupPanel() {
   pending.current = preview !== null || busy;
   const generation = useRef(0);
   useEffect(() => {
-    setGuard(
+    const unregister = registerGuard(
       () =>
         !pending.current ||
         window.confirm("备份尚未恢复，确定放弃本次预览吗？"),
@@ -34,7 +35,7 @@ export function BackupPanel() {
     window.addEventListener("beforeunload", unload);
     return () => {
       generation.current++;
-      setGuard(null);
+      unregister();
       window.removeEventListener("beforeunload", unload);
     };
   }, []);

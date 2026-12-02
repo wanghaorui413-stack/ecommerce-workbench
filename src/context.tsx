@@ -25,6 +25,7 @@ interface Workspace {
   navigate: (p: PageId, filter?: string) => void;
   filter: string;
   setGuard: (guard: (() => boolean) | null) => void;
+  registerGuard: (guard: () => boolean) => () => void;
 }
 const Context = createContext<Workspace | null>(null);
 export function useWorkspace() {
@@ -53,6 +54,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [page, setPage] = useState<PageId>("overview"),
     [filter, setFilter] = useState("");
   const guard = useRef<(() => boolean) | null>(null);
+  const panelGuards = useRef(new Set<() => boolean>());
+  const registerGuard = useCallback((g: () => boolean) => {
+    panelGuards.current.add(g);
+    return () => {
+      panelGuards.current.delete(g);
+    };
+  }, []);
+  const canLeave = () =>
+    (!guard.current || guard.current()) &&
+    [...panelGuards.current].every((check) => check());
   const setGuard = useCallback((g: (() => boolean) | null) => {
     guard.current = g;
   }, []);
@@ -97,13 +108,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   };
   const navigate = (p: PageId, f = "") => {
-    if (guard.current && !guard.current()) return;
+    if (!canLeave()) return;
     setPage(p);
     setFilter(f);
     notify("");
   };
   const setDemo = (v: boolean) => {
-    if (guard.current && !guard.current()) return;
+    if (!canLeave()) return;
     setDemoState(v);
     notify("");
   };
@@ -123,6 +134,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         navigate,
         filter,
         setGuard,
+        registerGuard,
       }}
     >
       {children}

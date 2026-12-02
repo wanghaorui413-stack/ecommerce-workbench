@@ -5,6 +5,7 @@ import { OrdersPage } from "./OrdersPage";
 import { InventoryPage } from "./InventoryPage";
 import { OverviewPage } from "./OverviewPage";
 import { Icon } from "./Icon";
+import { DataPage } from "./DataPage";
 const navigation: { id: PageId; label: string; icon: string }[] = [
   { id: "overview", label: "经营概览", icon: "▦" },
   { id: "products", label: "选品库", icon: "◇" },
@@ -86,11 +87,7 @@ function Shell() {
           ) : page === "inventory" ? (
             <InventoryPage />
           ) : (
-            <div className="surface empty">
-              <h2>{navigation.find((n) => n.id === page)?.label}</h2>
-              <p>此模块正在建设中。你现在可以先记录候选商品。</p>
-              <button onClick={() => navigate("products")}>前往选品库</button>
-            </div>
+            <DataPage />
           )}
           <div className="workspace-note">
             记录每一步，让经营更有底气。
