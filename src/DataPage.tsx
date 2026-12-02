@@ -1,5 +1,6 @@
 import { BackupPanel } from "./BackupPanel";
 import { ProductImportPanel } from "./ProductImportPanel";
+import { OrderImportPanel } from "./OrderImportPanel";
 import { useWorkspace } from "./context";
 import "./data.css";
 
@@ -35,6 +36,7 @@ export function DataPage() {
       </section>
       <div className="data-panels">
         <ProductImportPanel />
+        <OrderImportPanel />
         <BackupPanel />
       </div>
     </>
