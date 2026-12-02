@@ -33,3 +33,24 @@ it("演示商品不写入真实经营记录", () => {
   fireEvent.click(screen.getByText("退出演示"));
   expect(screen.queryByText("极简帆布托特包")).toBeNull();
 });
+
+it("确认切换演示后丢弃真实商品的未保存表单", () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "选品库" }));
+  fireEvent.click(screen.getByText("＋ 新增商品"));
+  fireEvent.change(screen.getByLabelText("商品名称"), {
+    target: { value: "真实商品" },
+  });
+  fireEvent.click(screen.getByText("保存商品"));
+  fireEvent.click(screen.getByText("编辑"));
+  fireEvent.change(screen.getByLabelText("商品名称"), {
+    target: { value: "未保存草稿" },
+  });
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  fireEvent.click(screen.getByText("体验示例"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  fireEvent.click(screen.getByText("退出演示"));
+  expect(screen.getByText("真实商品")).toBeTruthy();
+  expect(screen.queryByText("未保存草稿")).toBeNull();
+  vi.restoreAllMocks();
+});
