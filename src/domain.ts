@@ -78,13 +78,7 @@ export function safeUrl(value: string): string | undefined {
     return undefined;
   }
 }
-export const formatMoney = (value: number | null) =>
-  value === null
-    ? "待补充"
-    : new Intl.NumberFormat("zh-CN", {
-        style: "currency",
-        currency: "CNY",
-      }).format(value / 100);
+export { formatMoney } from "./money";
 const integer = (n: unknown) =>
   typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
 const nullableInteger = (n: unknown) => n === null || integer(n);

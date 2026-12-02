@@ -1,87 +1,24 @@
-import { useEffect, useRef, useState } from "react";
 import { useWorkspace } from "./context";
 import { previewOrderImport, orderTemplate } from "./orderImport";
-import { downloadText, readCsvFile, type ImportPreview } from "./csv";
+import { downloadText } from "./csv";
 import { formatMoney, type Order } from "./domain";
 import "./imports.css";
-export function OrderImportPanel({
-  onDirtyChange,
-}: { onDirtyChange?: (dirty: boolean) => void } = {}) {
-  const { data, commit, notify, demo, loadError, registerGuard } =
-    useWorkspace();
-  const [source, setSource] = useState(""),
-    [preview, setPreview] = useState<ImportPreview<Order> | null>(null),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  const dirty = !!source || busy;
-  const dirtyRef = useRef(dirty);
-  dirtyRef.current = dirty;
-  const generation = useRef(0);
-  useEffect(() => {
-    onDirtyChange?.(dirty);
-  }, [dirty, onDirtyChange]);
-  useEffect(() => {
-    if (onDirtyChange) return;
-    const unregister = registerGuard(
-      () =>
-        !dirtyRef.current ||
-        window.confirm("订单导入尚未确认，确定放弃预览吗？"),
-    );
-    const unload = (e: BeforeUnloadEvent) => {
-      if (dirtyRef.current) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", unload);
-    return () => {
-      unregister();
-      window.removeEventListener("beforeunload", unload);
-    };
-  }, [registerGuard, onDirtyChange]);
-  useEffect(
-    () => () => {
-      generation.current++;
-    },
-    [],
+import { useCsvPreview } from "./useCsvPreview";
+export function OrderImportPanel() {
+  const { data, commit, notify, demo, loadError } = useWorkspace();
+  const {
+    source,
+    setSource,
+    preview,
+    setPreview,
+    error,
+    setError,
+    busy,
+    read,
+    clear,
+  } = useCsvPreview<Order>("订单", demo || loadError, (text) =>
+    previewOrderImport(text, data.products, data.orders),
   );
-  useEffect(() => {
-    generation.current++;
-    setSource("");
-    setPreview(null);
-    setBusy(false);
-    setError("");
-  }, [demo, loadError]);
-  async function read(file: File | undefined) {
-    if (!file || demo || loadError) return;
-    if (source && !window.confirm("替换当前订单导入预览吗？")) return;
-    const token = ++generation.current;
-    setBusy(true);
-    setSource("");
-    setPreview(null);
-    setError("");
-    try {
-      const text = await readCsvFile(file);
-      const result = previewOrderImport(text, data.products, data.orders);
-      if (token === generation.current) {
-        setSource(text);
-        setPreview(result);
-      }
-    } catch (e) {
-      if (token === generation.current)
-        setError(e instanceof Error ? e.message : "读取失败");
-    } finally {
-      if (token === generation.current) setBusy(false);
-    }
-  }
-  function clear() {
-    if (source && !window.confirm("放弃当前订单导入预览吗？")) return;
-    generation.current++;
-    setSource("");
-    setPreview(null);
-    setError("");
-    setBusy(false);
-  }
   function confirm() {
     if (!source || demo || loadError) return;
     try {
