@@ -2,6 +2,18 @@
 
 为个人卖家准备的中文电商经营工作台：选品、成本比较、上架准备、订单、手动库存、经营概览、CSV 导入和备份恢复。
 
+![经营概览：待评估、待上架和待发货事项一目了然](docs/screenshots/overview.png)
+
+| 选品库：预计单件利润与利润率 | 订单管理：履约与退款状态 |
+| --- | --- |
+| ![选品库](docs/screenshots/products.png) | ![订单管理](docs/screenshots/orders.png) |
+
+<sub>截图为“体验示例”模式下的演示数据。</sub>
+
+## 产品过程
+
+这个项目按产品流程做：先写[需求讨论](docs/product-brief.md)和[规格](docs/spec.md)，拆成 GitHub Issues，再分支实现、合并前独立审查。首版验收见[验收报告](docs/validation-report.md)：17 个测试文件、49 项测试通过，类型检查和构建通过。
+
 ## 本地运行
 
 使用 Node.js 26 与 npm。在项目目录执行：
